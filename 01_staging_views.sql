@@ -151,7 +151,7 @@ SELECT UPPER(TRIM(p.payment_id)) AS payment_id,
 		ELSE NULL END AS amount_paid,
 	   CASE 
 	    WHEN TRIM(p.payment_date) ~ '^\d{4}/\d{1,2}/\d{1,2}$'
-	    THEN TO_DATE(TRIM(p.payment_date), 'YYYY-MM-DD')
+	    THEN TO_DATE(TRIM(p.payment_date), 'YYYY/MM/DD')
 		WHEN TRIM(p.payment_date) ~ '^\d{4}-\d{1,2}-\d{1,2}$'
 		THEN TO_DATE(TRIM(p.payment_date), 'YYYY-MM-DD')
 		WHEN TRIM(p.payment_date) ~ '^\d{4}-\d{1,2}-\d{1,2} \d{1,2}:\d{1,2}:\d{1,2}$'
@@ -174,41 +174,14 @@ dup_cte AS
 SELECT *,
        ROW_NUMBER() OVER (PARTITION BY payment_id ORDER BY payment_status ASC, amount_paid DESC) AS rank
 FROM clean_cte
-),
-payment_cte AS
-(
-SELECT country,
-       COALESCE(SUM(amount_paid) FILTER (WHERE payment_status = 'SUCCEEDED'), 0) AS total_payments,
-	   COALESCE(SUM(ABS(amount_paid)) FILTER (WHERE payment_status = 'REFUNDED'), 0) AS total_refunds
+)
+SELECT payment_id,
+	   sub_id,
+	   amount_paid,
+	   payment_date,
+	   payment_status,
+	   country
 FROM dup_cte
 WHERE rank = 1
-GROUP BY country
-)
-SELECT country,
-       total_payments,
-	   total_refunds,
-       (total_payments - total_refunds) AS net_revenue
-FROM payment_cte
-ORDER BY net_revenue DESC
-/*
-SELECT DISTINCT amount_paid
-FROM raw_payments
-;
-SELECT REGEXP_REPLACE(REGEXP_REPLACE(TRIM(
-        payment_date), '[A-Za-z]', 'A', 'g'), '\d', '9', 'g'),
-	   COUNT(*) AS date_count,
-	   MIN(payment_date)
-FROM raw_payments 
-GROUP BY 1
-;
-SELECT *
-FROM raw_payments
 
-;
-SELECT *
-FROM stg_customers
-;
-SELECT *
-FROM stg_subscriptions
-*/
 ;
