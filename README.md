@@ -11,6 +11,7 @@ This project demonstrates an end-to-end SQL data-cleaning and transformation pip
 - **Referential Integrity (Orphan Records):** Excluded orphan subscriptions (such as `CUST-999`) by joining `stg_subscriptions` against `stg_customers`.
 
 ## Repository Structure
+0. **`00_schema_and_seed.sql`** — Creates the raw tables (`raw_customers`, `raw_subscriptions`, `raw_payments`) and inserts the messy seed data so anyone can recreate the database from scratch.
 1. **`01_staging_views.sql`** — Builds `stg_customers` and `stg_subscriptions` using modular Common Table Expressions (CTEs) to clean, type-cast, deduplicate, and validate raw tables.
 2. **`02_business_questions.sql`** — Queries the staging views to answer core SaaS business questions.
 
