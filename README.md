@@ -28,6 +28,17 @@ After filtering for `status = 'ACTIVE'`, ignoring invalid (`N/A`) and negative (
 | **Basic** | 11 | $1,853.50 |
 | **Pro** | 2 | $198.00 |
 | **Enterprise** | 13 | $2,382.00 |
+
+### Question 3: Net Collected Cash vs. Refunds by Country (Head of Billing)
+- Joined `raw_payments` across `stg_subscriptions` and `stg_customers` to resolve country-specific regional date formats (`DD/MM/YYYY` for `KE`/`UK` vs. `MM/DD/YYYY` for `US`), deduplicated transaction IDs (`PAY-9001`), and normalized mixed-sign refund entries using `ABS()`.
+
+| Country | Gross Succeeded Payments (USD) | Total Refunds (USD) | Net Collected Revenue (USD) |
+| :--- | :---: | :---: | :---: |
+| **KE** | $2,568.00 | $784.50 | $1,783.50 |
+| **US** | $2,353.00 | $598.50 | $1,754.50 |
+| **UK** | $1,824.50 | $627.50 | $1,197.00 |
+| **Total** | **$6,745.50** | **$2,010.50** | **$4,735.00** |
+
 | **Total Active MRR** | **26** | **$4,433.50** |
 
 ## Tools & SQL Concepts Used
