@@ -21,3 +21,17 @@ ORDER BY CASE plan_tier
     WHEN 'Enterprise' THEN 3
     ELSE 4
 END;
+
+-- QUESTION 3: Net Collected Cash vs. Refunds by Country (Head of Billing)
+-- Total gross succeeded payments, total refunded amounts (as positive numbers),
+-- and net collected revenue per standardized country.
+SELECT country,
+       COALESCE(SUM(amount_paid) FILTER (
+	    WHERE payment_status = 'SUCCEEDED'), 0) AS total_payments,
+	   COALESCE(SUM(ABS(amount_paid)) FILTER (
+	    WHERE payment_status = 'REFUNDED'), 0) AS total_refunds,
+	   (COALESCE(SUM(amount_paid) FILTER (WHERE payment_status = 'SUCCEEDED'), 0) -
+	     COALESCE(SUM(ABS(amount_paid)) FILTER (WHERE payment_status = 'REFUNDED'), 0)) AS net_revenue
+FROM stg_payments
+GROUP BY country
+
