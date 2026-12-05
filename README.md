@@ -45,3 +45,10 @@ After filtering for `status = 'ACTIVE'`, ignoring invalid (`N/A`) and negative (
 ## Tools & SQL Concepts Used
 - **Database:** PostgreSQL / pgAdmin 4
 - **Techniques:** Common Table Expressions (CTEs), Window Functions (`ROW_NUMBER`), Regular Expressions (`REGEXP_REPLACE`, `~`), Type Casting, Views (`CREATE OR REPLACE VIEW`), `INNER JOIN`, Conditional Sorting (`CASE`).
+
+### Question 4: Subscription Revenue Leakage Audit (Revenue Operations)
+- Left-joined `stg_subscriptions` (`status = 'ACTIVE'`) against `stg_payments` to preserve unbilled accounts, using `COALESCE()` with `FILTER (WHERE ...)` and `ABS()` to calculate net cash collected (`SUCCEEDED` minus `REFUNDED`) alongside succeeded payment counts per subscription.
+
+| Customer ID | Full Name | Subscription ID | Monthly Rate (USD) | Total Net Paid (USD) |
+| :--- | :--- | :--- | :--- | :--- |
+| `CUST-XXX` | Customer Name | `SUB-XXX` | $0.00 | $0.00 |
