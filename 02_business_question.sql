@@ -67,3 +67,26 @@ INNER JOIN stg_customers c
 WHERE p.payment_count = 0
    OR p.net_payment < p.monthly_rate
 ORDER BY p.customer_id, p.sub_id;
+
+-- QUESTION 5: Clean Staging View Pipeline (Data Engineering Lead)
+-- Analytics-ready customer fact table joining clean customers, subscriptions, and payments
+-- showing first/latest successful payment dates, successful payment count, and lifetime net value.
+SELECT
+    c.customer_id,
+    c.full_name,
+    MIN(p.payment_date) FILTER (WHERE p.payment_status = 'SUCCEEDED') AS first_payment_date,
+    MAX(p.payment_date) FILTER (WHERE p.payment_status = 'SUCCEEDED') AS recent_payment_date,
+    COUNT(p.amount_paid) FILTER (WHERE p.payment_status = 'SUCCEEDED') AS payment_count,
+    COALESCE(SUM(p.amount_paid) FILTER (WHERE p.payment_status = 'SUCCEEDED'), 0) -
+    COALESCE(SUM(ABS(p.amount_paid)) FILTER (WHERE p.payment_status = 'REFUNDED'), 0) AS lifetime_net_value
+FROM stg_customers c
+LEFT JOIN stg_subscriptions s
+    ON c.customer_id = s.customer_id
+LEFT JOIN stg_payments p
+    ON s.sub_id = p.sub_id
+GROUP BY
+    c.customer_id,
+    c.full_name
+ORDER BY
+    lifetime_net_value DESC,
+    c.customer_id;
