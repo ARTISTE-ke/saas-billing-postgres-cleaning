@@ -52,3 +52,17 @@ After filtering for `status = 'ACTIVE'`, ignoring invalid (`N/A`) and negative (
 | Customer ID | Full Name | Subscription ID | Monthly Rate (USD) | Total Net Paid (USD) |
 | :--- | :--- | :--- | :--- | :--- |
 | `CUST-XXX` | Customer Name | `SUB-XXX` | $0.00 | $0.00 |
+
+### Question 5: Clean Staging View Pipeline — Customer LTV Fact Table (Data Engineering Lead)
+- Rolled up all three cleaned staging views (`stg_customers` -> `stg_subscriptions` -> `stg_payments`) at the customer grain using `LEFT JOIN` and conditional `FILTER (WHERE ...)` aggregations, reconciling **30** successful payments and **$4,735.00** in total lifetime net value (matching Question 3's net cash total to the cent).
+
+| Customer ID | Full Name | First Payment Date | Most Recent Payment Date | Successful Payments | Lifetime Net Value (USD) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CUST-106` | Fiona Gallagher | 2026-03-10 | 2026-05-27 | 5 | $1,667.50 |
+| `CUST-104` | Diana Prince | 2026-02-15 | 2026-05-23 | 5 | $1,469.50 |
+| `CUST-102` | Bob Smith | 2026-01-12 | 2026-05-23 | 5 | $1,457.50 |
+| `CUST-103` | Charlie Brown | 2026-02-01 | 2026-05-22 | 7 | $355.00 |
+| `CUST-101` | Alice Johnson | 2026-01-05 | 2026-05-22 | 4 | $297.00 |
+| `CUST-107` | George Miller | 2026-05-07 | 2026-05-14 | 2 | -$41.00 |
+| `CUST-105` | Evan Wright | 2026-05-19 | 2026-05-26 | 2 | -$470.50 |
+| **Total** | **7 Valid Customers** | — | — | **30** | **$4,735.00** |
