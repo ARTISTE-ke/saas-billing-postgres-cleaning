@@ -35,3 +35,35 @@ SELECT country,
 FROM stg_payments
 GROUP BY country
 
+-- QUESTION 4: Subscription Revenue Leakage Audit (Revenue Operations)
+-- Active, valid subscriptions with zero succeeded payments recorded
+-- or where total net paid is less than one month of their subscription rate.
+WITH paid_customers AS (
+    SELECT
+        s.sub_id,
+        s.customer_id,
+        s.monthly_rate,
+        COALESCE(SUM(p.amount_paid) FILTER (WHERE p.payment_status = 'SUCCEEDED'), 0) -
+        COALESCE(SUM(ABS(p.amount_paid)) FILTER (WHERE p.payment_status = 'REFUNDED'), 0) AS net_payment,
+        COUNT(p.sub_id) FILTER (WHERE p.payment_status = 'SUCCEEDED') AS payment_count
+    FROM stg_subscriptions s
+    LEFT JOIN stg_payments p
+        ON s.sub_id = p.sub_id
+    WHERE s.status = 'ACTIVE'
+    GROUP BY
+        s.sub_id,
+        s.customer_id,
+        s.monthly_rate
+)
+SELECT
+    p.customer_id,
+    c.full_name,
+    p.sub_id,
+    p.monthly_rate,
+    p.net_payment AS total_net_paid
+FROM paid_customers p
+INNER JOIN stg_customers c
+    ON p.customer_id = c.customer_id
+WHERE p.payment_count = 0
+   OR p.net_payment < p.monthly_rate
+ORDER BY p.customer_id, p.sub_id;
